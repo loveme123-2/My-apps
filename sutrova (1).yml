@@ -1,0 +1,27 @@
+name: Build ALL TIME LEARN APK
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: /ALL-TIME-LEARN-ANDROID.zip
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: unzip -q ALL-TIME-LEARN-ANDROID.zip
+      - run: ./gradlew assembleDebug --stacktrace
+        working-directory: ALL-TIME-LEARN-ANDROID
+      - name: Verify APK
+        run: ls -lh ALL-TIME-LEARN-ANDROID/app/build/outputs/apk/debug/*.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ALL-TIME-LEARN-APK
+          path: ALL-TIME-LEARN-ANDROID/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
